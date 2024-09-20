@@ -44,7 +44,7 @@ public class DashBoard {
 	public void initialize() {
 		// Set up event handlers for buttons
 		home_btn.setOnAction(event -> loadView("/view/HomeView.fxml"));
-		profile_btn.setOnAction(event -> loadView("/view/ProfileView.fxml"));
+		profile_btn.setOnAction(event -> loadprofile("/view/ProfileView.fxml"));
 		cart_btn.setOnAction(event -> loadView("/view/CartView.fxml"));
 		vieworder_btn.setOnAction(event -> loadView("/view/OrderView.fxml"));
 		logout_btn.setOnAction(event -> handleLogout());
@@ -53,12 +53,28 @@ public class DashBoard {
 		loadView("/view/HomeView.fxml");
 		setGreeting();
 	}
+	private void loadprofile(String fxmlPath) {
+		try {
+			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+			Pane view = loader.load();
+
+			// Get the controller and set the model
+			ProfileController profileController = loader.getController();
+			profileController.setModel(model,this);
+
+			mainPane.setCenter(view);
+
+		} catch (IOException e) {
+			e.printStackTrace(); // Handle exceptions appropriately
+		}
+	}
 
 	private void loadView(String fxmlPath) {
 		try {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
 			Pane view = loader.load();
 			mainPane.setCenter(view);
+
 		} catch (IOException e) {
 			e.printStackTrace(); // Handle exceptions appropriately
 		}
@@ -74,6 +90,10 @@ public class DashBoard {
 			}
 		}
 	}
+	public void updateGreeting() {
+		setGreeting(); // This will set the greeting based on the current user
+	}
+
 
 	private void handleLogout() {
 		model.setCurrentUser(null);
@@ -83,7 +103,7 @@ public class DashBoard {
 	}
 
 	public void showStage(Pane root) {
-		Scene scene = new Scene(root, 800, 500);
+		Scene scene = new Scene(root);
 		Stage stage = new Stage();
 		stage.setScene(scene);
 		stage.setResizable(false);

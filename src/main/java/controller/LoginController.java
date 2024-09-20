@@ -49,11 +49,11 @@ public class LoginController {
 						model.setCurrentUser(user);
 						try {
 							FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/Dashboard.fxml"));
-							DashBoard homeController = new DashBoard(stage, model);
-							loader.setController(homeController);
+							DashBoard dashBoard = new DashBoard(stage, model);
+							loader.setController(dashBoard);
 							StackPane root = loader.load();
 
-							homeController.showStage(root);
+							dashBoard.showStage(root);
 							stage.close();
 						} catch (IOException e) {
 							message.setText(e.getMessage());

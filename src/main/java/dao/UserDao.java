@@ -14,4 +14,6 @@ public interface UserDao {
 	void setup() throws SQLException;
 	User getUser(String username, String password) throws SQLException;
 	User createUser(String username, String password,String firstname, String lastname) throws SQLException;
+
+	void updateUser(User user)throws SQLException;
 }

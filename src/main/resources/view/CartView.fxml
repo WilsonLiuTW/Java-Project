@@ -3,8 +3,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
 
-
-<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.CartView">
+<AnchorPane prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #F5DDAD;" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.CartView">
    <children>
       <Label layoutX="238.0" layoutY="200.0" text="cart" />
    </children>

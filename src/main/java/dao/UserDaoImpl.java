@@ -64,4 +64,16 @@ public class UserDaoImpl implements UserDao {
 			return new User(username, password, firstname, lastname);
 		}
 	}
+
+	public void updateUser(User user) throws SQLException {
+		String sql = "UPDATE " + TABLE_NAME + " SET firstname = ?, lastname = ?, password = ? WHERE username = ?";
+		try (Connection connection = Database.getConnection();
+			 PreparedStatement stmt = connection.prepareStatement(sql)) {
+			stmt.setString(1, user.getFirstname());
+			stmt.setString(2, user.getLastname());
+			stmt.setString(3, user.getPassword());
+			stmt.setString(4, user.getUsername());
+			stmt.executeUpdate();
+		}
+	}
 }
