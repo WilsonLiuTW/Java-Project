@@ -1,15 +1,15 @@
 package model;
 
-public class Book {
+public class Book  {
     private String bookName;
-    private String Authors;
+    private String authors;
     private int numCopies;
     private int price;
     private int soldCopies;
 
     public Book(String bookName, String authors, int numCopies, int price, int soldCopies) {
         this.bookName = bookName;
-        Authors = authors;
+        this.authors = authors;
         this.numCopies = numCopies;
         this.price = price;
         this.soldCopies = soldCopies;
@@ -19,8 +19,8 @@ public class Book {
         return bookName;
     }
 
-    public String getAuthors() {
-        return Authors;
+    public String getAuthor() {
+        return authors;
     }
 
     public int getNumCopies() {
@@ -40,7 +40,7 @@ public class Book {
     }
 
     public void setAuthors(String authors) {
-        Authors = authors;
+        this.authors = authors;
     }
 
     public void setNumCopies(int numCopies) {

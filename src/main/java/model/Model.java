@@ -2,15 +2,18 @@ package model;
 
 import java.sql.SQLException;
 
+import dao.BookDao;
 import dao.UserDao;
 import dao.UserDaoImpl;
 
 public class Model {
 	private UserDao userDao;
-	private User currentUser; 
+	private User currentUser;
+
 	
 	public Model() {
 		userDao = new UserDaoImpl();
+
 	}
 	
 	public void setup() throws SQLException {

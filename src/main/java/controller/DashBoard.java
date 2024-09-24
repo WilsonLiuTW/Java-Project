@@ -25,7 +25,7 @@ public class DashBoard {
 	@FXML
 	private Button profile_btn;
 	@FXML
-	private Button vieworder_btn;
+	private Button viewOrder_btn;
 
 	@FXML
 	private BorderPane mainPane;
@@ -44,16 +44,16 @@ public class DashBoard {
 	public void initialize() {
 		// Set up event handlers for buttons
 		home_btn.setOnAction(event -> loadView("/view/HomeView.fxml"));
-		profile_btn.setOnAction(event -> loadprofile("/view/ProfileView.fxml"));
+		profile_btn.setOnAction(event -> loadProfile("/view/ProfileView.fxml"));
 		cart_btn.setOnAction(event -> loadView("/view/CartView.fxml"));
-		vieworder_btn.setOnAction(event -> loadView("/view/OrderView.fxml"));
+		viewOrder_btn.setOnAction(event -> loadView("/view/OrderView.fxml"));
 		logout_btn.setOnAction(event -> handleLogout());
 
 		// Show home by default
 		loadView("/view/HomeView.fxml");
 		setGreeting();
 	}
-	private void loadprofile(String fxmlPath) {
+	private void loadProfile(String fxmlPath) {
 		try {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
 			Pane view = loader.load();
@@ -86,7 +86,7 @@ public class DashBoard {
 			if (currentUser != null) {
 				String firstName = currentUser.getFirstname() != null ? currentUser.getFirstname() : "";
 				String lastName = currentUser.getLastname() != null ? currentUser.getLastname() : "";
-				greeting.setText("Hello, " + firstName + " " + lastName + "!");
+				greeting.setText( firstName + " " + lastName + "!");
 			}
 		}
 	}

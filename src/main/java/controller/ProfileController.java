@@ -23,7 +23,7 @@ public class ProfileController {
     private DashBoard dashBoard;
 
     // Method to set the model from outside
-    public void setModel(Model model,DashBoard dashBoard) {
+    public void setModel(Model model, DashBoard dashBoard) {
         this.model = model;
         this.dashBoard =dashBoard;
         // Initialize UI components once the model is set

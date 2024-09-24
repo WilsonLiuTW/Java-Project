@@ -10,20 +10,24 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.fxml.FXMLLoader;
 
+import model.BookModel;
 import model.Model;
 import controller.LoginController;
 
 public class Main extends Application {
 	private Model model;
+	private BookModel bookModel;
 
 	@Override
 	public void init() {
 		model = new Model();
+		bookModel =new BookModel();
 	}
 
 	@Override
 	public void start(Stage primaryStage) {
 		try {
+			bookModel.setup();
 			model.setup();
 			FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/LoginView.fxml"));
 			
