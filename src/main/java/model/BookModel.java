@@ -26,7 +26,8 @@ public class BookModel {
         return bookDao.getAllBooks();
     }
 
-    public void updateBookCopies(Book book)throws SQLException {
+    public void updateBookCopies(String bookName, int numOfCopies)throws SQLException {
+        bookDao.updateBookCopies(bookName, numOfCopies);
 
     }
 }

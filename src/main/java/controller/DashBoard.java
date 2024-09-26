@@ -7,12 +7,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import model.BookModel;
 import model.Model;
 import model.User;
 
-import java.awt.event.ActionEvent;
+
 import java.io.IOException;
 
 public class DashBoard {
@@ -28,6 +29,8 @@ public class DashBoard {
 	private Button profile_btn;
 	@FXML
 	private Button viewOrder_btn;
+	@FXML
+	private Label viewName;
 
 	@FXML
 	private BorderPane mainPane;
@@ -57,6 +60,7 @@ public class DashBoard {
 		// Show home by default
 		loadHome("/view/HomeView.fxml");
 		setGreeting();
+
 	}
 	private void loadHome(String fxmlPath){
 		try {
@@ -66,13 +70,11 @@ public class DashBoard {
 			// Get the controller and set the model
 			HomeController homeView = loader.getController();
 			homeView.setBookModel(bookModel);
-
 			mainPane.setCenter(view);
 
-
-
-
-
+			Pane topPane = (Pane) mainPane.getTop();  // Get the top pane after setting it
+			topPane.setStyle("-fx-background-color:  #F1BCAE;");
+			viewName.setText("HOME");
 
 		} catch (IOException e) {
 			e.printStackTrace(); // Handle exceptions appropriately
@@ -87,10 +89,12 @@ public class DashBoard {
 			// Get the controller and set the model
 			ProfileController profileController = loader.getController();
 			profileController.setModel(model,this);
-
 			mainPane.setCenter(view);
-			Stage stage = (Stage) mainPane.getScene().getWindow();
-			stage.setTitle("Profile");
+
+			Pane topPane = (Pane) mainPane.getTop();  // Get the top pane after setting it
+			topPane.setStyle("-fx-background-color: #E9E1D4;");
+			viewName.setText("PROFILE");
+
 
 
 		} catch (IOException e) {
@@ -100,15 +104,16 @@ public class DashBoard {
 	private void loadCart(String fxmlPath){
 		try {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+			CartController cartController = new CartController(bookModel);
+			loader.setController(cartController);
 			Pane view = loader.load();
-
-			// Get the controller and set the model
-			CartController cartController = loader.getController();
-			cartController.setBookModel(bookModel);
-
 			mainPane.setCenter(view);
-			Stage stage = (Stage) mainPane.getScene().getWindow();
-			stage.setTitle("Cart");
+
+			Pane topPane = (Pane) mainPane.getTop();  // Get the top pane after setting it
+			topPane.setStyle("-fx-background-color:#F5DDAD;");
+			viewName.setText("CART");
+
+
 
 		} catch (IOException e) {
 			e.printStackTrace(); // Handle exceptions appropriately
@@ -123,8 +128,11 @@ public class DashBoard {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
 			Pane view = loader.load();
 			mainPane.setCenter(view);
-			Stage stage = (Stage) mainPane.getScene().getWindow();
-			stage.setTitle("Order");
+
+			Pane topPane = (Pane) mainPane.getTop();  // Get the top pane after setting it
+			topPane.setStyle("-fx-background-color:#C9DECF;");
+			viewName.setText("ORDER");
+
 
 		} catch (IOException e) {
 			e.printStackTrace(); // Handle exceptions appropriately
@@ -158,7 +166,7 @@ public class DashBoard {
 		Stage stage = new Stage();
 		stage.setScene(scene);
 		stage.setResizable(false);
-//		stage.setTitle("Home");
+		stage.setTitle("Dashboard");
 		stage.show();
 	}
 }

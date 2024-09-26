@@ -147,8 +147,6 @@ public class BookDaoImpl implements BookDao {
                 books.add(book);
             }
         }
-
-        System.out.println("Books retrieved: " + books);  // Debug statement
         return books;
     }
 
