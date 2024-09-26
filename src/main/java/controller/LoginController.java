@@ -10,11 +10,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import model.BookModel;
 import model.Model;
 import model.User;
 
@@ -32,41 +34,66 @@ public class LoginController {
 
 	private Model model;
 	private Stage stage;
+	private BookModel bookModel;
 
-	public LoginController(Stage stage, Model model) {
+	public LoginController(Stage stage, Model model, BookModel bookModel) {
 		this.stage = stage;
 		this.model = model;
+		this.bookModel = bookModel;
 	}
 
 	@FXML
 	public void initialize() {
 		login.setOnAction(event -> {
-			if (!name.getText().isEmpty() && !password.getText().isEmpty()) {
-				User user;
-				try {
-					user = model.getUserDao().getUser(name.getText(), password.getText());
-					if (user != null) {
-						model.setCurrentUser(user);
-						try {
-							FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/Dashboard.fxml"));
-							DashBoard dashBoard = new DashBoard(stage, model);
-							loader.setController(dashBoard);
-							StackPane root = loader.load();
+			String username = name.getText();
+			String pass = password.getText();
 
-							dashBoard.showStage(root);
-							stage.close();
-						} catch (IOException e) {
-							message.setText(e.getMessage());
+			if (!username.isEmpty() && !pass.isEmpty()) {
+				// Check if the username and password are both "a" for admin login
+				if (username.equals("a") && pass.equals("a")) {
+					try {
+						// Load the AdminView using FXML
+						FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/AdminView.fxml"));
+						AdminController adminController = new AdminController(stage,bookModel);
+						loader.setController(adminController);
+						AnchorPane root = loader.load();
+
+						adminController.showStage(root);
+						message.setText("");
+						name.clear();
+						password.clear();
+						stage.close();
+
+					} catch (IOException e) {
+						message.setText("Error loading AdminView: " + e.getMessage());
+					}
+				} else {
+					// Normal user login flow
+					User user;
+					try {
+						user = model.getUserDao().getUser(username, pass);
+						if (user != null) {
+							model.setCurrentUser(user);
+							try {
+								FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/Dashboard.fxml"));
+								DashBoard dashBoard = new DashBoard(stage, model, bookModel);
+								loader.setController(dashBoard);
+								StackPane root = loader.load();
+
+								dashBoard.showStage(root);
+								stage.close();
+							} catch (IOException e) {
+								message.setText(e.getMessage());
+							}
+						} else {
+							message.setText("Wrong username or password");
+							message.setTextFill(Color.RED);
 						}
-					}else {
-						message.setText("Wrong username or password");
+					} catch (SQLException e) {
+						message.setText(e.getMessage());
 						message.setTextFill(Color.RED);
 					}
-				} catch (SQLException e) {
-					message.setText(e.getMessage());
-					message.setTextFill(Color.RED);
 				}
-
 			} else {
 				message.setText("Empty username or password");
 				message.setTextFill(Color.RED);
@@ -78,23 +105,19 @@ public class LoginController {
 		signup.setOnAction(event -> {
 			try {
 				FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/SignupView.fxml"));
-
-				// Customize controller instance
-				SignupController signupController =  new SignupController(stage, model);
-
+				SignupController signupController = new SignupController(stage, model);
 				loader.setController(signupController);
 				VBox root = loader.load();
 
 				signupController.showStage(root);
-
 				message.setText("");
 				name.clear();
 				password.clear();
-
 				stage.close();
 			} catch (IOException e) {
 				message.setText(e.getMessage());
-			}});
+			}
+		});
 	}
 
 	public void showStage(Pane root) {
@@ -105,4 +128,3 @@ public class LoginController {
 		stage.show();
 	}
 }
-

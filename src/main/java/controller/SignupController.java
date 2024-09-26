@@ -42,6 +42,7 @@ public class SignupController  {
 
 	@FXML
 	public void initialize() {
+		System.out.println("initialize");
 		createUser.setOnAction(event -> {
 			if (!username.getText().isEmpty() && !password.getText().isEmpty()) {
 				User user;

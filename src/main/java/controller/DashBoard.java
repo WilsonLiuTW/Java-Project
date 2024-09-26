@@ -8,9 +8,11 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
+import model.BookModel;
 import model.Model;
 import model.User;
 
+import java.awt.event.ActionEvent;
 import java.io.IOException;
 
 public class DashBoard {
@@ -33,25 +35,49 @@ public class DashBoard {
 	private Model model;
 	private Stage stage;
 	private Stage parentStage;
+	private BookModel bookModel;
 
-	public DashBoard(Stage parentStage, Model model) {
+	public DashBoard(Stage parentStage, Model model,BookModel bookModel) {
 		this.stage = new Stage();
 		this.parentStage = parentStage;
 		this.model = model;
+		this.bookModel =bookModel;
+
 	}
 
 	@FXML
 	public void initialize() {
 		// Set up event handlers for buttons
-		home_btn.setOnAction(event -> loadView("/view/HomeView.fxml"));
+		home_btn.setOnAction(event -> loadHome("/view/HomeView.fxml"));
 		profile_btn.setOnAction(event -> loadProfile("/view/ProfileView.fxml"));
-		cart_btn.setOnAction(event -> loadView("/view/CartView.fxml"));
-		viewOrder_btn.setOnAction(event -> loadView("/view/OrderView.fxml"));
+		cart_btn.setOnAction(event -> loadCart("/view/CartView.fxml"));
+		viewOrder_btn.setOnAction(event -> loadOrder("/view/OrderView.fxml"));
 		logout_btn.setOnAction(event -> handleLogout());
 
 		// Show home by default
-		loadView("/view/HomeView.fxml");
+		loadHome("/view/HomeView.fxml");
 		setGreeting();
+	}
+	private void loadHome(String fxmlPath){
+		try {
+			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+			Pane view = loader.load();
+
+			// Get the controller and set the model
+			HomeController homeView = loader.getController();
+			homeView.setBookModel(bookModel);
+
+			mainPane.setCenter(view);
+
+
+
+
+
+
+		} catch (IOException e) {
+			e.printStackTrace(); // Handle exceptions appropriately
+		}
+
 	}
 	private void loadProfile(String fxmlPath) {
 		try {
@@ -63,17 +89,42 @@ public class DashBoard {
 			profileController.setModel(model,this);
 
 			mainPane.setCenter(view);
+			Stage stage = (Stage) mainPane.getScene().getWindow();
+			stage.setTitle("Profile");
+
 
 		} catch (IOException e) {
 			e.printStackTrace(); // Handle exceptions appropriately
 		}
 	}
+	private void loadCart(String fxmlPath){
+		try {
+			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+			Pane view = loader.load();
 
-	private void loadView(String fxmlPath) {
+			// Get the controller and set the model
+			CartController cartController = loader.getController();
+			cartController.setBookModel(bookModel);
+
+			mainPane.setCenter(view);
+			Stage stage = (Stage) mainPane.getScene().getWindow();
+			stage.setTitle("Cart");
+
+		} catch (IOException e) {
+			e.printStackTrace(); // Handle exceptions appropriately
+		}
+
+	}
+
+
+
+	private void loadOrder(String fxmlPath) {
 		try {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
 			Pane view = loader.load();
 			mainPane.setCenter(view);
+			Stage stage = (Stage) mainPane.getScene().getWindow();
+			stage.setTitle("Order");
 
 		} catch (IOException e) {
 			e.printStackTrace(); // Handle exceptions appropriately
@@ -107,7 +158,7 @@ public class DashBoard {
 		Stage stage = new Stage();
 		stage.setScene(scene);
 		stage.setResizable(false);
-		stage.setTitle("Dashboard");
+//		stage.setTitle("Home");
 		stage.show();
 	}
 }

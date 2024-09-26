@@ -15,6 +15,10 @@ public class Book  {
         this.soldCopies = soldCopies;
     }
 
+    public Book() {
+
+    }
+
     public String getBookName() {
         return bookName;
     }
@@ -39,7 +43,7 @@ public class Book  {
         this.bookName = bookName;
     }
 
-    public void setAuthors(String authors) {
+    public void setAuthor(String authors) {
         this.authors = authors;
     }
 

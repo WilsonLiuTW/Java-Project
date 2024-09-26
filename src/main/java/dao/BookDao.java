@@ -15,5 +15,12 @@ public interface BookDao {
     void setup() throws SQLException;
     Book getBook(String Bookname) throws SQLException;
 
-    void addBooks(List<Book> book) throws SQLException;
+    void inventory(List<Book> book) throws SQLException;
+
+    List<Book> getTop5PopularBooks()throws SQLException;
+
+    List<Book> getAllBooks() throws SQLException;
+
+
+    void updateBookCopies(String bookName, int numCopies) throws SQLException;
 }

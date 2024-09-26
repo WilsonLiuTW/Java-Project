@@ -18,6 +18,7 @@ public class Main extends Application {
 	private Model model;
 	private BookModel bookModel;
 
+
 	@Override
 	public void init() {
 		model = new Model();
@@ -32,7 +33,7 @@ public class Main extends Application {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/LoginView.fxml"));
 			
 			// Customize controller instance
-			LoginController loginController = new LoginController(primaryStage, model);
+			LoginController loginController = new LoginController(primaryStage, model,bookModel);
 
 			loader.setController(loginController);
 

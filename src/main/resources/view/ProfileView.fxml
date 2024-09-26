@@ -4,15 +4,25 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #E9E1D4;" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ProfileController">
+<AnchorPane prefHeight="500.0" prefWidth="900.0" style="-fx-background-color: #E9E1D4;" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.ProfileController">
    <children>
-      <Label layoutX="151.0" layoutY="111.0" prefHeight="17.0" prefWidth="100.0" text="Change Firstname" />
-      <TextField fx:id="change_firstname" layoutX="290.0" layoutY="107.0" />
-      <Label layoutX="151.0" layoutY="181.0" prefHeight="17.0" prefWidth="100.0" text="Change Lastname" />
-      <TextField fx:id="change_lastname" layoutX="290.0" layoutY="177.0" />
-      <Label layoutX="151.0" layoutY="257.0" prefHeight="17.0" prefWidth="100.0" text="Change Password" />
-      <TextField fx:id="change_password" layoutX="290.0" layoutY="253.0" />
-      <Button fx:id="save" layoutX="300.0" layoutY="337.0" mnemonicParsing="false" text="Save" />
+      <Label layoutX="224.0" layoutY="111.0" prefHeight="29.0" prefWidth="197.0" text="Change Firstname">
+         <font>
+            <Font size="24.0" />
+         </font></Label>
+      <TextField fx:id="change_firstname" layoutX="450.0" layoutY="113.0" prefHeight="24.0" prefWidth="200.0" />
+      <Label layoutX="224.0" layoutY="181.0" prefHeight="29.0" prefWidth="197.0" text="Change Lastname">
+         <font>
+            <Font size="24.0" />
+         </font></Label>
+      <TextField fx:id="change_lastname" layoutX="450.0" layoutY="183.0" prefHeight="24.0" prefWidth="200.0" />
+      <Label layoutX="224.0" layoutY="257.0" prefHeight="29.0" prefWidth="197.0" text="Change Password">
+         <font>
+            <Font size="24.0" />
+         </font></Label>
+      <TextField fx:id="change_password" layoutX="450.0" layoutY="259.0" prefHeight="24.0" prefWidth="200.0" />
+      <Button fx:id="save" layoutX="611.0" layoutY="372.0" mnemonicParsing="false" text="Save" />
    </children>
 </AnchorPane>
