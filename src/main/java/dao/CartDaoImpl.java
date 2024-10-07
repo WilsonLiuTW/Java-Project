@@ -33,11 +33,11 @@ public class CartDaoImpl implements CartDao {
     }
 
     @Override
-    public void addToCart(int userId, String bookName, int quantity) throws SQLException {
-        String sql = "INSERT OR REPLACE INTO " + CART_TABLE + " (user_id, book_name, quantity) VALUES (?, ?, ?)";
+    public void addToCart(String userName, String bookName, int quantity) throws SQLException {
+        String sql = "INSERT OR REPLACE INTO " + CART_TABLE + " (user_name, book_name, quantity) VALUES (?, ?, ?)";
         try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, userId);
+            pstmt.setString(1, userName);
             pstmt.setString(2, bookName);
             pstmt.setInt(3, quantity);
             pstmt.executeUpdate();
@@ -45,37 +45,37 @@ public class CartDaoImpl implements CartDao {
     }
 
     @Override
-    public void removeFromCart(int userId, String bookName) throws SQLException {
-        String sql = "DELETE FROM " + CART_TABLE + " WHERE user_id = ? AND book_name = ?";
+    public void removeFromCart(String userName, String bookName) throws SQLException {
+        String sql = "DELETE FROM " + CART_TABLE + " WHERE user_name = ? AND book_name = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, userId);
+            pstmt.setString(1, userName);
             pstmt.setString(2, bookName);
             pstmt.executeUpdate();
         }
     }
 
     @Override
-    public void updateCartItemQuantity(int userId, String bookName, int newQuantity) throws SQLException {
-        String sql = "UPDATE " + CART_TABLE + " SET quantity = ? WHERE user_id = ? AND book_name = ?";
+    public void updateCartItemQuantity(String userName, String bookName, int newQuantity) throws SQLException {
+        String sql = "UPDATE " + CART_TABLE + " SET quantity = ? WHERE user_name = ? AND book_name = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, newQuantity);
-            pstmt.setInt(2, userId);
+            pstmt.setString(2, userName);
             pstmt.setString(3, bookName);
             pstmt.executeUpdate();
         }
     }
 
     @Override
-    public List<Book> getCartItems(int userId) throws SQLException {
+    public List<Book> getCartItems(String userName) throws SQLException {
         List<Book> cartItems = new ArrayList<>();
         String sql = "SELECT c.book_name, c.quantity, b.* FROM " + CART_TABLE + " c "
                 + "JOIN " + BOOKS_TABLE + " b ON c.book_name = b.bookname "
-                + "WHERE c.user_id = ?";
+                + "WHERE c.user_name = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, userId);
+            pstmt.setString(1, userName);
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
                     Book book = new Book(
@@ -93,21 +93,21 @@ public class CartDaoImpl implements CartDao {
     }
 
     @Override
-    public void clearCart(int userId) throws SQLException {
-        String sql = "DELETE FROM " + CART_TABLE + " WHERE user_id = ?";
+    public void clearCart(String userName) throws SQLException {
+        String sql = "DELETE FROM " + CART_TABLE + " WHERE user_name = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, userId);
+            pstmt.setString(1, userName);
             pstmt.executeUpdate();
         }
     }
 
     @Override
-    public void checkout(int userId) throws SQLException {
+    public void checkout(String userName) throws SQLException {
         Connection conn = Database.getConnection();
         conn.setAutoCommit(false);
         try {
-            List<Book> cartItems = getCartItems(userId);
+            List<Book> cartItems = getCartItems(userName);
             for (Book cartItem : cartItems) {
                 Book actualBook = bookDao.getBook(cartItem.getBookName());
                 int newStock = actualBook.getNumCopies() - cartItem.getNumCopies();
@@ -124,7 +124,7 @@ public class CartDaoImpl implements CartDao {
             }
 
             // Clear the user's cart
-            clearCart(userId);
+            clearCart(userName);
 
             conn.commit();
         } catch (SQLException e) {

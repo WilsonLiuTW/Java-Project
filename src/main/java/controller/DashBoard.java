@@ -48,6 +48,7 @@ public class DashBoard {
 		this.parentStage = parentStage;
 		this.model = model;
 		this.bookModel =bookModel;
+		this.cartDao =cartDao;
 
 
 	}

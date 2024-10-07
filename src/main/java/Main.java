@@ -40,7 +40,7 @@ public class Main extends Application {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/LoginView.fxml"));
 			
 			// Customize controller instance
-			LoginController loginController = new LoginController(primaryStage, model,bookModel);
+			LoginController loginController = new LoginController(primaryStage, model,bookModel,cartDao);
 
 			loader.setController(loginController);
 

@@ -39,11 +39,11 @@ public class LoginController {
 	private BookModel bookModel;
 	private CartDao cartDao;
 
-	public LoginController(Stage stage, Model model, BookModel bookModel) {
+	public LoginController(Stage stage, Model model, BookModel bookModel,CartDao cartDao) {
 		this.stage = stage;
 		this.model = model;
 		this.bookModel = bookModel;
-		this.cartDao = new CartDaoImpl(bookModel.getBookDao());
+		this.cartDao = cartDao;
 	}
 
 	@FXML
