@@ -1,5 +1,6 @@
 package controller;
 
+import dao.CartDao;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -40,11 +41,14 @@ public class DashBoard {
 	private Stage parentStage;
 	private BookModel bookModel;
 
-	public DashBoard(Stage parentStage, Model model,BookModel bookModel) {
+	private CartDao cartDao;
+
+	public DashBoard(Stage parentStage, Model model,BookModel bookModel,CartDao cartDao) {
 		this.stage = new Stage();
 		this.parentStage = parentStage;
 		this.model = model;
 		this.bookModel =bookModel;
+
 
 	}
 
@@ -104,7 +108,7 @@ public class DashBoard {
 	private void loadCart(String fxmlPath){
 		try {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
-			CartController cartController = new CartController(bookModel);
+			CartController cartController = new CartController(bookModel, cartDao, model.getCurrentUser().getUsername());
 			loader.setController(cartController);
 			Pane view = loader.load();
 			mainPane.setCenter(view);

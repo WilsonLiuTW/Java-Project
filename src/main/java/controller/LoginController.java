@@ -3,6 +3,8 @@ package controller;
 import java.io.IOException;
 import java.sql.SQLException;
 
+import dao.CartDao;
+import dao.CartDaoImpl;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -35,11 +37,13 @@ public class LoginController {
 	private Model model;
 	private Stage stage;
 	private BookModel bookModel;
+	private CartDao cartDao;
 
 	public LoginController(Stage stage, Model model, BookModel bookModel) {
 		this.stage = stage;
 		this.model = model;
 		this.bookModel = bookModel;
+		this.cartDao = new CartDaoImpl(bookModel.getBookDao());
 	}
 
 	@FXML
@@ -76,7 +80,8 @@ public class LoginController {
 							model.setCurrentUser(user);
 							try {
 								FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/Dashboard.fxml"));
-								DashBoard dashBoard = new DashBoard(stage, model, bookModel);
+
+								DashBoard dashBoard = new DashBoard(stage, model,bookModel,cartDao);
 								loader.setController(dashBoard);
 								StackPane root = loader.load();
 

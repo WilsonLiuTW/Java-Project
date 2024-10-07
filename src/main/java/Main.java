@@ -1,6 +1,8 @@
 import java.io.IOException;
 import java.sql.SQLException;
 
+import dao.CartDao;
+import dao.CartDaoImpl;
 import javafx.application.Application;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
@@ -17,12 +19,16 @@ import controller.LoginController;
 public class Main extends Application {
 	private Model model;
 	private BookModel bookModel;
+	private CartDao cartDao;
+
 
 
 	@Override
 	public void init() {
 		model = new Model();
 		bookModel =new BookModel();
+		cartDao = new CartDaoImpl(bookModel.getBookDao());
+
 	}
 
 	@Override
@@ -30,6 +36,7 @@ public class Main extends Application {
 		try {
 			bookModel.setup();
 			model.setup();
+			cartDao.setup();
 			FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/LoginView.fxml"));
 			
 			// Customize controller instance

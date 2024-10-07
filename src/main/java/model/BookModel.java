@@ -30,5 +30,9 @@ public class BookModel {
         bookDao.updateBookCopies(bookName, numOfCopies);
 
     }
+
+    public BookDao getBookDao() {
+        return this.bookDao;
+    }
 }
 

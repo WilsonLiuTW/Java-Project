@@ -12,7 +12,6 @@ import java.util.List;
 
 public class BookDaoImpl implements BookDao {
     private final String TABLE_NAME = "books";
-    private final String CART_TABLE = "cart";
 
     public BookDaoImpl() {
     }
@@ -62,22 +61,10 @@ public class BookDaoImpl implements BookDao {
                 System.out.println("Table '" + TABLE_NAME + "' already exists. Skipping table creation and book insertion.");
             }
 
-            //check cart table exists
-            checkTableStmt.setString(1,CART_TABLE);
-            rs = checkTableStmt.executeQuery();
 
-            if(!rs.next()){
-                // If the cart table does not exist, create it
-                String createCartTableSql = "CREATE TABLE " + CART_TABLE + " ("
-                        + "user_id INTEGER NOT NULL,"
-                        + "book_name TEXT NOT NULL,"
-                        + "quantity INT NOT NULL,"
-                        + "PRIMARY KEY (user_id, book_name),"
-                        + "FOREIGN KEY (book_name) REFERENCES " + TABLE_NAME + "(bookname),"
-                        + "FOREIGN KEY (user_id) REFERENCES users(id))";
-                stmt.executeUpdate(createCartTableSql);
-                System.out.println("Table '" + CART_TABLE + "' created.");
-            }
+
+
+
         }
     }
 
