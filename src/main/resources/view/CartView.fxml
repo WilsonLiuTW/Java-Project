@@ -48,10 +48,11 @@
          <children>
             <AnchorPane prefHeight="225.0" prefWidth="625.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="10.0">
                <children>
-                  <TableView fx:id="cartTable" prefHeight="225.0" prefWidth="625.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                  <TableView fx:id="cartTable" layoutX="-30.0" prefHeight="225.0" prefWidth="625.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                     <columns>
-                      <TableColumn fx:id="cart_bookName" prefWidth="544.0" text="Book Name" />
-                      <TableColumn fx:id="cart_quantity" text="Quantity" />
+                      <TableColumn fx:id="cart_bookName" prefWidth="289.0" text="Book Name" />
+                      <TableColumn fx:id="cart_quantity" prefWidth="252.0" text="Quantity" />
+                        <TableColumn prefWidth="78.0" text="Warning" />
                     </columns>
                   </TableView>
                </children>
