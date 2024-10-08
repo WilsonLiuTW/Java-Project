@@ -6,13 +6,19 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.paint.Color;
+import javafx.stage.Stage;
 import model.Book;
 import model.BookModel;
 
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 
 public class CartController {
     @FXML
@@ -55,6 +61,8 @@ public class CartController {
     private Button addToCart;
     @FXML
     private Button save;
+    @FXML
+    private Button checkout;
 
     @FXML
     private Label message;
@@ -95,6 +103,7 @@ public class CartController {
         addToCart.setOnAction(event -> addToCart());
         save.setOnAction(event -> adjustCartItemQuantity());
         remove.setOnAction(event -> removeItem());
+        checkout.setOnAction(event -> handleCheckout());
 
 
     }
@@ -271,6 +280,44 @@ public class CartController {
             totalPrice += book.getPrice() * book.getNumCopies();
         }
         total.setText(String.format("Total: $%.2f", totalPrice));
+    }
+
+    private void handleCheckout() {
+        // Get the total price from the existing label
+        String totalText = total.getText().replace("Total: $", "");
+        double totalPrice = Double.parseDouble(totalText);
+
+        // Create confirmation alert
+        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmAlert.setTitle("Confirm Checkout");
+        confirmAlert.setHeaderText(String.format("Total price is $%.2f. Are you sure you want to checkout?", totalPrice));
+
+        // Show the alert and wait for response
+        Optional<ButtonType> result = confirmAlert.showAndWait();
+
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            // User clicked OK, proceed to credit card view
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/CreditCardView.fxml"));
+                Parent root = loader.load();
+                Stage stage = new Stage();
+                stage.setScene(new Scene(root));
+                stage.setTitle("Enter Credit Card Information");
+                stage.showAndWait();
+
+
+
+
+            } catch (IOException e) {
+                cart_message.setText("Error processing checkout: " + e.getMessage());
+                cart_message.setTextFill(Color.RED);
+                e.printStackTrace();
+            }
+        } else {
+            // User clicked Cancel or closed the dialog
+            cart_message.setText("Checkout cancelled.");
+            cart_message.setTextFill(Color.BLUE);
+        }
     }
 
 }
