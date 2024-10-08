@@ -299,14 +299,13 @@ public class CartController {
             // User clicked OK, proceed to credit card view
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/CreditCardView.fxml"));
-                Parent root = loader.load();
+                CreditCardController creditCardController = new CreditCardController();
+                loader.setController(creditCardController);
+                Parent root =loader.load();
                 Stage stage = new Stage();
                 stage.setScene(new Scene(root));
                 stage.setTitle("Enter Credit Card Information");
                 stage.showAndWait();
-
-
-
 
             } catch (IOException e) {
                 cart_message.setText("Error processing checkout: " + e.getMessage());
