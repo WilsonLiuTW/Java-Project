@@ -46,13 +46,22 @@ public class CartController {
 
     @FXML
     private TextField quantity;
+    @FXML
+    private TextField adjust_quantity;
 
     @FXML
     private Label bookName;
     @FXML
     private Button addToCart;
     @FXML
+    private Button save;
+
+    @FXML
     private Label message;
+    @FXML
+    private Label cart_message;
+    @FXML
+    private Label total;
     @FXML
     private Button remove;
 
@@ -73,6 +82,7 @@ public class CartController {
         setupCartTable();
         loadBooks();
         loadCartItems();
+        calculateAndDisplayTotalPrice();
 
         bookTable.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue != null) {
@@ -83,6 +93,7 @@ public class CartController {
             }
         });
         addToCart.setOnAction(event -> addToCart());
+        save.setOnAction(event -> adjustCartItemQuantity());
         remove.setOnAction(event -> removeItem());
 
 
@@ -137,6 +148,7 @@ public class CartController {
         try {
             List<Book> cartItems = cartDao.getCartItems(currentUserName);
             cartTable.setItems(FXCollections.observableArrayList(cartItems));
+            calculateAndDisplayTotalPrice();
         } catch (SQLException e) {
             System.out.println("Error loading cart items: " + e.getMessage());
         }
@@ -148,6 +160,7 @@ public class CartController {
             int quantityToAdd = Integer.parseInt(quantity.getText());
             if (quantityToAdd <= 0) {
                 message.setText("Please enter a valid quantity");
+                message.setTextFill(Color.RED);
                 return;
             }
 
@@ -165,6 +178,7 @@ public class CartController {
 
             if (totalQuantity > selectedBook.getNumCopies()) {
                 message.setText("Unable to add. Requested quantity exceeds available stock.");
+                message.setTextFill(Color.RED);
                 return;
             }
 
@@ -172,14 +186,17 @@ public class CartController {
                 // Update existing cart item
                 cartDao.updateCartItemQuantity(currentUserName, selectedBook.getBookName(), totalQuantity);
                 message.setText("Updated quantity in cart successfully");
+                message.setTextFill(Color.GREEN);
             } else {
                 // Add new cart item
                 cartDao.addToCart(currentUserName, selectedBook.getBookName(), quantityToAdd);
                 message.setText("Added to cart successfully");
+                message.setTextFill(Color.GREEN);
             }
 
             loadCartItems();
             quantity.clear();
+            calculateAndDisplayTotalPrice();
         } catch (NumberFormatException e) {
             message.setText("Please enter a valid number for quantity");
         } catch (SQLException e) {
@@ -196,12 +213,64 @@ public class CartController {
         try {
             cartDao.removeFromCart(currentUserName, selectedBook.getBookName());
             loadCartItems();
-            message.setText("Item removed from cart");
+            calculateAndDisplayTotalPrice();
+            cart_message.setText("Item removed from cart");
             message.setTextFill(Color.GREEN);
             System.out.println("Removed " + selectedBook.getBookName() + " from cart");
         } catch (SQLException e) {
             System.out.println("Error removing item from cart: " + e.getMessage());
         }
+    }
+    private void adjustCartItemQuantity(){
+        Book selectedBook = cartTable.getSelectionModel().getSelectedItem();
+        if (selectedBook == null) {
+            cart_message.setText("Please select an item from the cart to adjust");
+            cart_message.setTextFill(Color.RED);
+
+            return;
+        }
+
+        try {
+            int newQuantity = Integer.parseInt(adjust_quantity.getText());
+            if (newQuantity <= 0) {
+                cart_message.setText("Please enter a valid quantity");
+                cart_message.setTextFill(Color.RED);
+                return;
+            }
+
+            // Check if new quantity exceeds available stock
+            Book actualBook = bookModel.getBookDao().getBook(selectedBook.getBookName());
+            if (newQuantity > actualBook.getNumCopies()) {
+                cart_message.setText("Unable to adjust. Requested quantity exceeds available stock.");
+                cart_message.setTextFill(Color.RED);
+                return;
+            }
+
+            // Update the cart
+            cartDao.updateCartItemQuantity(currentUserName, selectedBook.getBookName(), newQuantity);
+
+            // Refresh the cart view
+            loadCartItems();
+            calculateAndDisplayTotalPrice();
+
+            cart_message.setText("Cart updated successfully");
+            cart_message.setTextFill(Color.GREEN);
+            adjust_quantity.clear();
+        } catch (NumberFormatException e) {
+            cart_message.setText("Please enter a valid number for quantity");
+            cart_message.setTextFill(Color.RED);
+        } catch (SQLException e) {
+            cart_message.setText("Error updating cart: " + e.getMessage());
+            cart_message.setTextFill(Color.RED);
+        }
+
+    }
+    private void calculateAndDisplayTotalPrice() {
+        double totalPrice = 0.0;
+        for (Book book : cartTable.getItems()) {
+            totalPrice += book.getPrice() * book.getNumCopies();
+        }
+        total.setText(String.format("Total: $%.2f", totalPrice));
     }
 
 }

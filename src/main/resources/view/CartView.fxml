@@ -34,7 +34,7 @@
                <font>
                   <Font name="Helvetica Bold Oblique" size="13.0" />
                </font></Label>
-            <Label fx:id="message" layoutX="646.0" layoutY="166.0" prefHeight="44.0" prefWidth="144.0" />
+            <Label fx:id="message" layoutX="646.0" layoutY="166.0" prefHeight="44.0" prefWidth="191.0" wrapText="true" />
             <Label layoutX="11.0" layoutY="-7.0" text="ALL ITEMS">
                <font>
                   <Font name="System Bold Italic" size="24.0" />
@@ -57,11 +57,16 @@
                   </TableView>
                </children>
             </AnchorPane>
-            <Button fx:id="remove" layoutX="653.0" layoutY="85.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="73.0" text="Remove " />
-            <Button layoutX="741.0" layoutY="84.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="92.0" style="-fx-background-color: #E483D0;" text="CHECKOUT" />
+            <Button fx:id="remove" layoutX="653.0" layoutY="187.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="73.0" text="Remove " />
+            <Button layoutX="741.0" layoutY="187.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="92.0" style="-fx-background-color: #E483D0;" text="CHECKOUT" />
             <Label layoutX="650.0" layoutY="-2.0" text="Adjust Quantity" />
-            <TextField layoutX="650.0" layoutY="24.0" prefHeight="26.0" prefWidth="64.0" />
-            <Button layoutX="725.0" layoutY="24.0" mnemonicParsing="false" text="Save" />
+            <TextField fx:id="adjust_quantity" layoutX="650.0" layoutY="24.0" prefHeight="26.0" prefWidth="64.0" />
+            <Button fx:id="save" layoutX="725.0" layoutY="24.0" mnemonicParsing="false" text="Save" />
+            <Label fx:id="cart_message" layoutX="653.0" layoutY="65.0" prefHeight="50.0" prefWidth="181.0" wrapText="true" />
+            <Label fx:id="total" layoutX="639.0" layoutY="137.0" prefHeight="44.0" prefWidth="215.0" text="Total" textFill="#1e00ff">
+               <font>
+                  <Font name="Helvetica Bold" size="24.0" />
+               </font></Label>
          </children>
       </AnchorPane>
    </bottom>
