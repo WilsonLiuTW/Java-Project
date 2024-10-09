@@ -1,6 +1,7 @@
 package controller;
 
 import dao.CartDao;
+import dao.OrderDao;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -40,15 +41,16 @@ public class DashBoard {
 	private Stage stage;
 	private Stage parentStage;
 	private BookModel bookModel;
-
 	private CartDao cartDao;
+	private OrderDao orderDao;
 
-	public DashBoard(Stage parentStage, Model model,BookModel bookModel,CartDao cartDao) {
+	public DashBoard(Stage parentStage, Model model,BookModel bookModel,CartDao cartDao,OrderDao orderDao) {
 		this.stage = new Stage();
 		this.parentStage = parentStage;
 		this.model = model;
 		this.bookModel =bookModel;
 		this.cartDao =cartDao;
+		this.orderDao = orderDao;
 
 
 	}
@@ -109,7 +111,7 @@ public class DashBoard {
 	private void loadCart(String fxmlPath){
 		try {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
-			CartController cartController = new CartController(bookModel, cartDao, model.getCurrentUser().getUsername());
+			CartController cartController = new CartController(bookModel, model.getCurrentUser().getUsername(),cartDao,orderDao);
 			loader.setController(cartController);
 			Pane view = loader.load();
 			mainPane.setCenter(view);
@@ -131,16 +133,15 @@ public class DashBoard {
 	private void loadOrder(String fxmlPath) {
 		try {
 			FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+			OrderController orderController = new OrderController(orderDao, model.getCurrentUser().getUsername());
+			loader.setController(orderController);
 			Pane view = loader.load();
 			mainPane.setCenter(view);
-
-			Pane topPane = (Pane) mainPane.getTop();  // Get the top pane after setting it
+			Pane topPane = (Pane) mainPane.getTop();
 			topPane.setStyle("-fx-background-color:#C9DECF;");
 			viewName.setText("ORDER");
-
-
 		} catch (IOException e) {
-			e.printStackTrace(); // Handle exceptions appropriately
+			e.printStackTrace();
 		}
 	}
 

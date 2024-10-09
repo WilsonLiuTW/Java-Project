@@ -1,6 +1,7 @@
 package controller;
 
 import dao.CartDao;
+import dao.OrderDao;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -75,14 +76,16 @@ public class CartController {
     private Button remove;
 
     private BookModel bookModel;
-    private CartDao cartDao;
     private String currentUserName;
+    private CartDao cartDao;
+    private OrderDao orderDao;
 
 
-    public CartController(BookModel bookModel, CartDao cartDao, String currentUserName) {
+    public CartController(BookModel bookModel, String currentUserName, CartDao cartDao,OrderDao orderDao) {
         this.bookModel = bookModel;
-        this.cartDao = cartDao;
         this.currentUserName = currentUserName;
+        this.cartDao =cartDao;
+        this.orderDao =orderDao;
     }
 
 
@@ -303,7 +306,7 @@ public class CartController {
             // User clicked OK, proceed to credit card view
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/CreditCardView.fxml"));
-                CreditCardController creditCardController = new CreditCardController(cartDao,currentUserName,totalPrice);
+                CreditCardController creditCardController = new CreditCardController(cartDao,orderDao,currentUserName,totalPrice);
                 loader.setController(creditCardController);
                 Parent root =loader.load();
                 Stage stage = new Stage();

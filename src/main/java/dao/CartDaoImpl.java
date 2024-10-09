@@ -19,12 +19,12 @@ public class CartDaoImpl implements CartDao {
     @Override
     public void setup() throws SQLException {
         String sql = "CREATE TABLE IF NOT EXISTS " + CART_TABLE + " ("
-                + "user_name TEXT NOT NULL,"
-                + "book_name TEXT NOT NULL,"
+                + "username VARCHAR(10) NOT NULL,"
+                + "bookname TEXT NOT NULL,"
                 + "quantity INTEGER NOT NULL,"
-                + "PRIMARY KEY (user_name, book_name),"
-                + "FOREIGN KEY (book_name) REFERENCES " + BOOKS_TABLE + "(bookname),"
-                + "FOREIGN KEY (user_name) REFERENCES " + USERS_TABLE + "(username))";
+                + "PRIMARY KEY (username, bookname),"
+                + "FOREIGN KEY (bookname) REFERENCES " + BOOKS_TABLE + "(bookname),"
+                + "FOREIGN KEY (username) REFERENCES " + USERS_TABLE + "(username))";
 
         try (Connection conn = Database.getConnection();
              Statement stmt = conn.createStatement()) {
@@ -34,7 +34,7 @@ public class CartDaoImpl implements CartDao {
 
     @Override
     public void addToCart(String userName, String bookName, int quantity) throws SQLException {
-        String sql = "INSERT OR REPLACE INTO " + CART_TABLE + " (user_name, book_name, quantity) VALUES (?, ?, ?)";
+        String sql = "INSERT OR REPLACE INTO " + CART_TABLE + " (username, bookname, quantity) VALUES (?, ?, ?)";
         try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, userName);
@@ -46,7 +46,7 @@ public class CartDaoImpl implements CartDao {
 
     @Override
     public void removeFromCart(String userName, String bookName) throws SQLException {
-        String sql = "DELETE FROM " + CART_TABLE + " WHERE user_name = ? AND book_name = ?";
+        String sql = "DELETE FROM " + CART_TABLE + " WHERE username = ? AND bookname = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, userName);
@@ -57,7 +57,7 @@ public class CartDaoImpl implements CartDao {
 
     @Override
     public void updateCartItemQuantity(String userName, String bookName, int newQuantity) throws SQLException {
-        String sql = "UPDATE " + CART_TABLE + " SET quantity = ? WHERE user_name = ? AND book_name = ?";
+        String sql = "UPDATE " + CART_TABLE + " SET quantity = ? WHERE username = ? AND bookname = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, newQuantity);
@@ -70,9 +70,9 @@ public class CartDaoImpl implements CartDao {
     @Override
     public List<Book> getCartItems(String userName) throws SQLException {
         List<Book> cartItems = new ArrayList<>();
-        String sql = "SELECT c.book_name, c.quantity, b.* FROM " + CART_TABLE + " c "
-                + "JOIN " + BOOKS_TABLE + " b ON c.book_name = b.bookname "
-                + "WHERE c.user_name = ?";
+        String sql = "SELECT c.bookname, c.quantity, b.* FROM " + CART_TABLE + " c "
+                + "JOIN " + BOOKS_TABLE + " b ON c.bookname = b.bookname "
+                + "WHERE c.username = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, userName);
@@ -127,12 +127,6 @@ public class CartDaoImpl implements CartDao {
     }
 
     @Override
-    public String createOrder(String username, double totalAmount, List<Book> cartItems) throws SQLException {
-        return "";
-    }
-
-
-    @Override
     public void clearCart(String username) throws SQLException {
         String sql = "DELETE FROM cart WHERE username = ?";
         try (Connection conn = Database.getConnection();
@@ -143,4 +137,6 @@ public class CartDaoImpl implements CartDao {
 
 
     }
+
+
 }
