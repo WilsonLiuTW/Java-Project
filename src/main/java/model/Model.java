@@ -8,7 +8,7 @@ import dao.UserDaoImpl;
 
 public class Model {
 	private UserDao userDao;
-	private User currentUser;
+	private User currentUser = User.getInstance();
 
 	
 	public Model() {

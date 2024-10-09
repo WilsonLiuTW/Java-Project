@@ -92,15 +92,6 @@ public class CartDaoImpl implements CartDao {
         return cartItems;
     }
 
-    @Override
-    public void clearCart(String userName) throws SQLException {
-        String sql = "DELETE FROM " + CART_TABLE + " WHERE user_name = ?";
-        try (Connection conn = Database.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, userName);
-            pstmt.executeUpdate();
-        }
-    }
 
     @Override
     public void checkout(String userName) throws SQLException {
@@ -133,5 +124,23 @@ public class CartDaoImpl implements CartDao {
         } finally {
             conn.setAutoCommit(true);
         }
+    }
+
+    @Override
+    public String createOrder(String username, double totalAmount, List<Book> cartItems) throws SQLException {
+        return "";
+    }
+
+
+    @Override
+    public void clearCart(String username) throws SQLException {
+        String sql = "DELETE FROM cart WHERE username = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, username);
+            pstmt.executeUpdate();
+        }
+
+
     }
 }

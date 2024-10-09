@@ -12,5 +12,7 @@ public interface CartDao {
     List<Book> getCartItems(String userName) throws SQLException;
     void clearCart(String userName) throws SQLException;
     void checkout(String userName) throws SQLException;
+    String createOrder(String username, double totalAmount, List<Book> cartItems) throws SQLException;
+
 
 }

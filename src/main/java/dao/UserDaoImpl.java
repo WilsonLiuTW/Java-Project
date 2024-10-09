@@ -19,10 +19,10 @@ public class UserDaoImpl implements UserDao {
 		try (Connection connection = Database.getConnection();
 			 Statement stmt = connection.createStatement();) {
 			String sql = "CREATE TABLE IF NOT EXISTS " + TABLE_NAME + " ("
-					+"username VARCHAR(10) NOT NULL,"
+					+ "username VARCHAR(10) NOT NULL,"
 					+ "password VARCHAR(8) NOT NULL,"
-					+"firstname VARCHAR(10),"
-					+"lastname VARCHAR(10),"
+					+ "firstname VARCHAR(10),"
+					+ "lastname VARCHAR(10),"
 					+ "PRIMARY KEY (username))";
 			stmt.executeUpdate(sql);
 		}
@@ -38,11 +38,13 @@ public class UserDaoImpl implements UserDao {
 
 			try (ResultSet rs = stmt.executeQuery()) {
 				if (rs.next()) {
-					User user = new User();
-					user.setUsername(rs.getString("username"));
-					user.setPassword(rs.getString("password"));
-					user.setFirstname(rs.getString("firstname"));
-					user.setLastname(rs.getString("lastname"));
+					User user = User.getInstance();
+					user.setUserData(
+							rs.getString("username"),
+							rs.getString("password"),
+							rs.getString("firstname"),
+							rs.getString("lastname")
+					);
 					return user;
 				}
 				return null;
@@ -52,7 +54,7 @@ public class UserDaoImpl implements UserDao {
 
 	@Override
 	public User createUser(String username, String password, String firstname, String lastname) throws SQLException {
-		String sql = "INSERT INTO " + TABLE_NAME + " VALUES (?, ?, ?,?)";
+		String sql = "INSERT INTO " + TABLE_NAME + " VALUES (?, ?, ?, ?)";
 		try (Connection connection = Database.getConnection();
 			 PreparedStatement stmt = connection.prepareStatement(sql);) {
 			stmt.setString(1, username);
@@ -61,7 +63,9 @@ public class UserDaoImpl implements UserDao {
 			stmt.setString(4, lastname);
 
 			stmt.executeUpdate();
-			return new User(username, password, firstname, lastname);
+			User user = User.getInstance();
+			user.setUserData(username, password, firstname, lastname);
+			return user;
 		}
 	}
 

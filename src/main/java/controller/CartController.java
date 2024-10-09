@@ -1,6 +1,7 @@
 package controller;
 
 import dao.CartDao;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -148,6 +149,7 @@ public class CartController {
         try {
             List<Book> allBooks = bookModel.getAllBooks();
             bookTable.setItems(FXCollections.observableArrayList(allBooks));
+
         } catch (SQLException e) {
             System.out.println("Error loading books: " + e.getMessage());
         }
@@ -157,6 +159,8 @@ public class CartController {
         try {
             List<Book> cartItems = cartDao.getCartItems(currentUserName);
             cartTable.setItems(FXCollections.observableArrayList(cartItems));
+            cartTable.prefHeightProperty().bind(Bindings.size(cartTable.getItems()).multiply(cartTable.getFixedCellSize()).add(28));
+
             calculateAndDisplayTotalPrice();
         } catch (SQLException e) {
             System.out.println("Error loading cart items: " + e.getMessage());
@@ -299,7 +303,7 @@ public class CartController {
             // User clicked OK, proceed to credit card view
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/CreditCardView.fxml"));
-                CreditCardController creditCardController = new CreditCardController();
+                CreditCardController creditCardController = new CreditCardController(cartDao,currentUserName,totalPrice);
                 loader.setController(creditCardController);
                 Parent root =loader.load();
                 Stage stage = new Stage();
@@ -317,6 +321,9 @@ public class CartController {
             cart_message.setText("Checkout cancelled.");
             cart_message.setTextFill(Color.BLUE);
         }
+    }
+    public void clearCart(){
+
     }
 
 }
