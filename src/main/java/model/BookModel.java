@@ -34,5 +34,9 @@ public class BookModel {
     public BookDao getBookDao() {
         return this.bookDao;
     }
+
+    public void updateSoldCopies(String bookName, int newSoldCopies) throws SQLException {
+        bookDao.updateSoldCopies(bookName, newSoldCopies);
+    }
 }
 

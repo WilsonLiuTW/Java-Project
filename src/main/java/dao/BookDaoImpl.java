@@ -157,19 +157,26 @@ public class BookDaoImpl implements BookDao {
     }
 
     @Override
+    public void updateSoldCopies(String bookName, int newSoldCopies) throws SQLException {
+        String updateSql = "UPDATE " + TABLE_NAME + " SET numofsold = ? WHERE bookname = ?";
+        try (Connection connection = Database.getConnection();
+             PreparedStatement pstmt = connection.prepareStatement(updateSql)) {
+            pstmt.setInt(1, newSoldCopies);
+            pstmt.setString(2, bookName);
+            pstmt.executeUpdate();
+        }
+    }
+
+    @Override
     public void updateBookCopies(String bookName, int numCopies) throws SQLException {
         String updateSql = "UPDATE " + TABLE_NAME + " SET numofcopy = ? WHERE bookname = ?";
-
         try (Connection connection = Database.getConnection();
              PreparedStatement pstmt = connection.prepareStatement(updateSql)) {
             pstmt.setInt(1, numCopies);
             pstmt.setString(2, bookName);
-            pstmt.executeUpdate(); // Execute the update statement
+            pstmt.executeUpdate();
         }
     }
-
-
-
 
 }
 

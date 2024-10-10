@@ -7,6 +7,7 @@ import javafx.scene.control.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import model.Book;
+import model.BookModel;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -26,12 +27,14 @@ public class CreditCardController {
     private OrderDao orderDao;
     private String currentUsername;
     private double totalAmount;
+    private BookModel bookModel;
 
-    public CreditCardController(CartDao cartDao, OrderDao orderDao, String currentUsername, double totalAmount) {
+    public CreditCardController(CartDao cartDao, OrderDao orderDao, String currentUsername, double totalAmount,BookModel bookModel) {
         this.cartDao = cartDao;
         this.orderDao = orderDao;
         this.currentUsername = currentUsername;
         this.totalAmount = totalAmount;
+        this.bookModel =bookModel;
     }
 
     @FXML
@@ -44,9 +47,12 @@ public class CreditCardController {
             try {
                 List<Book> cartItems = cartDao.getCartItems(currentUsername);
                 String orderId = orderDao.createOrder(currentUsername, totalAmount, cartItems);
+
+                // Update stock and clear cart
+                updateStockAndClearCart(cartItems);
+
                 paymentSuccessful = true;
-                showOrderConfirmation(orderId);
-                cartDao.clearCart(currentUsername);
+
                 ((Stage) confirm.getScene().getWindow()).close();
             } catch (SQLException e) {
                 System.out.println("Error processing order: " + e.getMessage());
@@ -54,6 +60,16 @@ public class CreditCardController {
         }
     }
 
+    private void updateStockAndClearCart(List<Book> cartItems) throws SQLException {
+        for (Book cartItem : cartItems) {
+            Book stockBook = bookModel.getBookDao().getBook(cartItem.getBookName());
+            int newCopies = stockBook.getNumCopies() - cartItem.getNumCopies();
+            int newSold = stockBook.getSoldCopies() + cartItem.getNumCopies();
+            bookModel.updateBookCopies(cartItem.getBookName(), newCopies);
+            bookModel.updateSoldCopies(cartItem.getBookName(), newSold);
+        }
+        cartDao.clearCart(currentUsername);
+    }
     private boolean validatePaymentInfo() {
         boolean isValid = true;
         clearMessages();
@@ -87,14 +103,6 @@ public class CreditCardController {
 
     public boolean isPaymentSuccessful() {
         return paymentSuccessful;
-    }
-
-    private void showOrderConfirmation(String orderId) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Order Confirmation");
-        alert.setHeaderText("Order Placed Successfully");
-        alert.setContentText("Your order number is: " + orderId);
-        alert.showAndWait();
     }
 
 

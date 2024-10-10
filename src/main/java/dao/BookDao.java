@@ -21,6 +21,7 @@ public interface BookDao {
 
     List<Book> getAllBooks() throws SQLException;
 
+    void updateSoldCopies(String bookName, int newSoldCopies) throws SQLException;
 
-    void updateBookCopies(String bookName, int numCopies) throws SQLException;
+    void updateBookCopies(String bookName, int numOfCopies) throws SQLException;
 }

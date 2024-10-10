@@ -2,6 +2,8 @@ package controller;
 
 import dao.CartDao;
 import dao.OrderDao;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -14,6 +16,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import model.Book;
 import model.BookModel;
 
@@ -193,7 +196,7 @@ public class CartController {
             }
 
             if (totalQuantity > selectedBook.getNumCopies()) {
-                message.setText("Unable to add. Requested quantity exceeds available stock.");
+                showTemporaryMessage(message, "Unable to add. Requested quantity exceeds available stock.", Color.RED, 2);
                 message.setTextFill(Color.RED);
                 return;
             }
@@ -201,13 +204,14 @@ public class CartController {
             if (existingCartItem != null) {
                 // Update existing cart item
                 cartDao.updateCartItemQuantity(currentUserName, selectedBook.getBookName(), totalQuantity);
-                message.setText("Updated quantity in cart successfully");
+                showTemporaryMessage(message, "Updated existing item in cart successfully", Color.GREEN, 2);
                 message.setTextFill(Color.GREEN);
             } else {
                 // Add new cart item
                 cartDao.addToCart(currentUserName, selectedBook.getBookName(), quantityToAdd);
-                message.setText("Added to cart successfully");
-                message.setTextFill(Color.GREEN);
+                showTemporaryMessage(message, "Added to cart successfully", Color.GREEN, 2);
+
+
             }
 
             loadCartItems();
@@ -230,7 +234,7 @@ public class CartController {
             cartDao.removeFromCart(currentUserName, selectedBook.getBookName());
             loadCartItems();
             calculateAndDisplayTotalPrice();
-            cart_message.setText("Item removed from cart");
+            showTemporaryMessage(cart_message,"Item removed from cart",Color.GREEN,2);
             message.setTextFill(Color.GREEN);
             System.out.println("Removed " + selectedBook.getBookName() + " from cart");
         } catch (SQLException e) {
@@ -257,7 +261,7 @@ public class CartController {
             // Check if new quantity exceeds available stock
             Book actualBook = bookModel.getBookDao().getBook(selectedBook.getBookName());
             if (newQuantity > actualBook.getNumCopies()) {
-                cart_message.setText("Unable to adjust. Requested quantity exceeds available stock.");
+                showTemporaryMessage(cart_message, "Unable to adjust. Requested quantity exceeds available stock.", Color.RED, 2);
                 cart_message.setTextFill(Color.RED);
                 return;
             }
@@ -268,9 +272,7 @@ public class CartController {
             // Refresh the cart view
             loadCartItems();
             calculateAndDisplayTotalPrice();
-
-            cart_message.setText("Cart updated successfully");
-            cart_message.setTextFill(Color.GREEN);
+            showTemporaryMessage(cart_message, "Cart updated successfully", Color.GREEN, 2);
             adjust_quantity.clear();
         } catch (NumberFormatException e) {
             cart_message.setText("Please enter a valid number for quantity");
@@ -306,10 +308,20 @@ public class CartController {
             // User clicked OK, proceed to credit card view
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/CreditCardView.fxml"));
-                CreditCardController creditCardController = new CreditCardController(cartDao,orderDao,currentUserName,totalPrice);
+                CreditCardController creditCardController = new CreditCardController(cartDao,orderDao,currentUserName,totalPrice,bookModel);
                 loader.setController(creditCardController);
                 Parent root =loader.load();
                 Stage stage = new Stage();
+                message.setText("");
+
+                // Set up the stage listener
+                stage.setOnHidden(event -> {
+                    if (creditCardController.isPaymentSuccessful()) {
+                        refreshTables();
+                    }
+                });
+
+
                 stage.setScene(new Scene(root));
                 stage.setTitle("Enter Credit Card Information");
                 stage.showAndWait();
@@ -325,8 +337,37 @@ public class CartController {
             cart_message.setTextFill(Color.BLUE);
         }
     }
-    public void clearCart(){
+    public void refreshTables() {
+        try {
+            // Refresh cart items
+            List<Book> updatedCartItems = cartDao.getCartItems(currentUserName);
+            cartTable.setItems(FXCollections.observableArrayList(updatedCartItems));
 
+            // Refresh book table
+            List<Book> allBooks = bookModel.getAllBooks();
+            bookTable.setItems(FXCollections.observableArrayList(allBooks));
+
+            calculateAndDisplayTotalPrice();
+            cart_message.setText("Order Placed Successfully");
+            cart_message.setTextFill(Color.GREEN);
+
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            cart_message.setText("Error refreshing tables: " + e.getMessage());
+            cart_message.setTextFill(Color.RED);
+        }
     }
+    private void showTemporaryMessage(Label messageLabel, String messageText, Color color, int durationInSeconds) {
+        messageLabel.setText(messageText);
+        messageLabel.setTextFill(color);
+
+        Timeline timeline = new Timeline(new KeyFrame(
+                Duration.seconds(durationInSeconds),
+                evt -> messageLabel.setText("")
+        ));
+        timeline.play();
+    }
+
 
 }
