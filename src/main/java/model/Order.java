@@ -1,17 +1,17 @@
 package model;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.List;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 
 public class Order {
     private final StringProperty orderId;
-    private final ObjectProperty<Date> orderDate;
+    private final ObjectProperty<LocalDateTime> orderDate;
     private final DoubleProperty totalAmount;
     private final ListProperty<OrderItem> items;
 
-    public Order(String orderId, Date orderDate, double totalAmount, List<OrderItem> items) {
+    public Order(String orderId, LocalDateTime orderDate, double totalAmount, List<OrderItem> items) {
         this.orderId = new SimpleStringProperty(orderId);
         this.orderDate = new SimpleObjectProperty<>(orderDate);
         this.totalAmount = new SimpleDoubleProperty(totalAmount);
@@ -26,11 +26,11 @@ public class Order {
         return orderId;
     }
 
-    public Date getOrderDate() {
+    public LocalDateTime getOrderDate() {
         return orderDate.get();
     }
 
-    public ObjectProperty<Date> orderDateProperty() {
+    public ObjectProperty<LocalDateTime> orderDateProperty() {
         return orderDate;
     }
 
@@ -51,5 +51,6 @@ public class Order {
     }
 
     public void setItems(List<OrderItem> currentItems) {
+        this.items.setAll(currentItems);
     }
 }

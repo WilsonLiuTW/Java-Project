@@ -5,6 +5,7 @@ import model.OrderItem;
 import model.Book;
 
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,7 +52,7 @@ public class OrderDaoImpl implements OrderDao {
                 pstmt.setString(1, orderId);
                 pstmt.setString(2, username);
                 pstmt.setDouble(3, totalAmount);
-                pstmt.setTimestamp(4, new Timestamp(System.currentTimeMillis()));
+                pstmt.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
                 pstmt.executeUpdate();
             }
 
@@ -95,6 +96,7 @@ public class OrderDaoImpl implements OrderDao {
                 String currentOrderId = null;
                 Order currentOrder = null;
                 List<OrderItem> currentItems = new ArrayList<>();
+
                 while (rs.next()) {
                     String orderId = rs.getString("order_id");
                     if (!orderId.equals(currentOrderId)) {
@@ -105,7 +107,7 @@ public class OrderDaoImpl implements OrderDao {
                         currentOrderId = orderId;
                         currentOrder = new Order(
                                 orderId,
-                                rs.getTimestamp("order_date"),
+                                rs.getTimestamp("order_date").toLocalDateTime(),
                                 rs.getDouble("total_amount"),
                                 new ArrayList<>()
                         );
@@ -117,6 +119,8 @@ public class OrderDaoImpl implements OrderDao {
                             rs.getDouble("price")
                     ));
                 }
+
+                // Add the last order if it exists
                 if (currentOrder != null) {
                     currentOrder.setItems(currentItems);
                     orders.add(currentOrder);
@@ -126,117 +130,8 @@ public class OrderDaoImpl implements OrderDao {
         return orders;
     }
 
-    @Override
-    public Order getOrderById(String orderId) throws SQLException {
-        String sql = "SELECT o.order_id, o.username, o.order_date, o.total_amount, " +
-                "oi.book_name, oi.quantity, oi.price " +
-                "FROM " + ORDERS_TABLE + " o " +
-                "JOIN " + ORDER_ITEMS_TABLE + " oi ON o.order_id = oi.order_id " +
-                "WHERE o.order_id = ?";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, orderId);
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    Order order = new Order(
-                            rs.getString("order_id"),
-                            rs.getTimestamp("order_date"),
-                            rs.getDouble("total_amount"),
-                            new ArrayList<>()
-                    );
-                    do {
-                        order.getItems().add(new OrderItem(
-                                rs.getString("book_name"),
-                                rs.getInt("quantity"),
-                                rs.getDouble("price")
-                        ));
-                    } while (rs.next());
-                    return order;
-                }
-            }
-        }
-        return null;
-    }
-
-    @Override
-    public Order getLatestOrder(String username) throws SQLException {
-        String sql = "SELECT o.order_id, o.order_date, o.total_amount, " +
-                "oi.book_name, oi.quantity, oi.price " +
-                "FROM " + ORDERS_TABLE + " o " +
-                "JOIN " + ORDER_ITEMS_TABLE + " oi ON o.order_id = oi.order_id " +
-                "WHERE o.username = ? " +
-                "ORDER BY o.order_date DESC LIMIT 1";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, username);
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    Order order = new Order(
-                            rs.getString("order_id"),
-                            rs.getTimestamp("order_date"),
-                            rs.getDouble("total_amount"),
-                            new ArrayList<>()
-                    );
-                    do {
-                        order.getItems().add(new OrderItem(
-                                rs.getString("book_name"),
-                                rs.getInt("quantity"),
-                                rs.getDouble("price")
-                        ));
-                    } while (rs.next());
-                    return order;
-                }
-            }
-        }
-        return null;
-    }
-
-    @Override
-    public void updateOrder(Order order) throws SQLException {
-        String updateOrderSql = "UPDATE " + ORDERS_TABLE + " SET total_amount = ? WHERE order_id = ?";
-        String deleteItemsSql = "DELETE FROM " + ORDER_ITEMS_TABLE + " WHERE order_id = ?";
-        String insertItemsSql = "INSERT INTO " + ORDER_ITEMS_TABLE + " (order_id, book_name, quantity, price) VALUES (?, ?, ?, ?)";
-
-        Connection conn = Database.getConnection();
-        conn.setAutoCommit(false);
-        try {
-            // Update order
-            try (PreparedStatement pstmt = conn.prepareStatement(updateOrderSql)) {
-                pstmt.setDouble(1, order.getTotalAmount());
-                pstmt.setString(2, order.getOrderId());
-                pstmt.executeUpdate();
-            }
-
-            // Delete old items
-            try (PreparedStatement pstmt = conn.prepareStatement(deleteItemsSql)) {
-                pstmt.setString(1, order.getOrderId());
-                pstmt.executeUpdate();
-            }
-
-            // Insert new items
-            try (PreparedStatement pstmt = conn.prepareStatement(insertItemsSql)) {
-                for (OrderItem item : order.getItems()) {
-                    pstmt.setString(1, order.getOrderId());
-                    pstmt.setString(2, item.getBookName());
-                    pstmt.setInt(3, item.getQuantity());
-                    pstmt.setDouble(4, item.getPrice());
-                    pstmt.addBatch();
-                }
-                pstmt.executeBatch();
-            }
-
-            conn.commit();
-        } catch (SQLException e) {
-            conn.rollback();
-            throw e;
-        } finally {
-            conn.setAutoCommit(true);
-        }
-    }
 
     private String generateOrderId() {
-        return "ORD" + System.currentTimeMillis();
+        return "ORDER" + System.currentTimeMillis();
     }
 }

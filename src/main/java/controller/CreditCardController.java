@@ -48,7 +48,7 @@ public class CreditCardController {
                 List<Book> cartItems = cartDao.getCartItems(currentUsername);
                 String orderId = orderDao.createOrder(currentUsername, totalAmount, cartItems);
 
-                // Update stock and clear cart
+
                 updateStockAndClearCart(cartItems);
 
                 paymentSuccessful = true;
