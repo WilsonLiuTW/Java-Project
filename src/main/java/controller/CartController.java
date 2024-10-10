@@ -168,6 +168,7 @@ public class CartController {
             cartTable.prefHeightProperty().bind(Bindings.size(cartTable.getItems()).multiply(cartTable.getFixedCellSize()).add(28));
 
             calculateAndDisplayTotalPrice();
+            updateCheckoutButtonState();
         } catch (SQLException e) {
             System.out.println("Error loading cart items: " + e.getMessage());
         }
@@ -196,7 +197,7 @@ public class CartController {
             }
 
             if (totalQuantity > selectedBook.getNumCopies()) {
-                showTemporaryMessage(message, "Unable to add. Requested quantity exceeds available stock.", Color.RED, 2);
+                showTemporaryMessage(message, "Unable to add. Requested quantity exceeds available stock.", Color.RED, 1.5);
                 message.setTextFill(Color.RED);
                 return;
             }
@@ -204,12 +205,12 @@ public class CartController {
             if (existingCartItem != null) {
                 // Update existing cart item
                 cartDao.updateCartItemQuantity(currentUserName, selectedBook.getBookName(), totalQuantity);
-                showTemporaryMessage(message, "Updated existing item in cart successfully", Color.GREEN, 2);
+                showTemporaryMessage(message, "Updated existing item in cart successfully", Color.GREEN, 1.5);
                 message.setTextFill(Color.GREEN);
             } else {
                 // Add new cart item
                 cartDao.addToCart(currentUserName, selectedBook.getBookName(), quantityToAdd);
-                showTemporaryMessage(message, "Added to cart successfully", Color.GREEN, 2);
+                showTemporaryMessage(message, "Added to cart successfully", Color.GREEN, 1.5);
 
 
             }
@@ -217,6 +218,7 @@ public class CartController {
             loadCartItems();
             quantity.clear();
             calculateAndDisplayTotalPrice();
+            updateCheckoutButtonState();
         } catch (NumberFormatException e) {
             message.setText("Please enter a valid number for quantity");
         } catch (SQLException e) {
@@ -234,7 +236,8 @@ public class CartController {
             cartDao.removeFromCart(currentUserName, selectedBook.getBookName());
             loadCartItems();
             calculateAndDisplayTotalPrice();
-            showTemporaryMessage(cart_message,"Item removed from cart",Color.GREEN,2);
+            updateCheckoutButtonState();
+            showTemporaryMessage(cart_message,"Item removed from cart",Color.GREEN,1.5);
             message.setTextFill(Color.GREEN);
             System.out.println("Removed " + selectedBook.getBookName() + " from cart");
         } catch (SQLException e) {
@@ -261,7 +264,7 @@ public class CartController {
             // Check if new quantity exceeds available stock
             Book actualBook = bookModel.getBookDao().getBook(selectedBook.getBookName());
             if (newQuantity > actualBook.getNumCopies()) {
-                showTemporaryMessage(cart_message, "Unable to adjust. Requested quantity exceeds available stock.", Color.RED, 2);
+                showTemporaryMessage(cart_message, "Unable to adjust. Requested quantity exceeds available stock.", Color.RED, 1.5);
                 cart_message.setTextFill(Color.RED);
                 return;
             }
@@ -272,7 +275,8 @@ public class CartController {
             // Refresh the cart view
             loadCartItems();
             calculateAndDisplayTotalPrice();
-            showTemporaryMessage(cart_message, "Cart updated successfully", Color.GREEN, 2);
+            updateCheckoutButtonState();
+            showTemporaryMessage(cart_message, "Cart updated successfully", Color.GREEN, 1.5);
             adjust_quantity.clear();
         } catch (NumberFormatException e) {
             cart_message.setText("Please enter a valid number for quantity");
@@ -312,7 +316,6 @@ public class CartController {
                 loader.setController(creditCardController);
                 Parent root =loader.load();
                 Stage stage = new Stage();
-                message.setText("");
 
                 // Set up the stage listener
                 stage.setOnHidden(event -> {
@@ -320,12 +323,9 @@ public class CartController {
                         refreshTables();
                     }
                 });
-
-
                 stage.setScene(new Scene(root));
                 stage.setTitle("Enter Credit Card Information");
                 stage.showAndWait();
-
             } catch (IOException e) {
                 cart_message.setText("Error processing checkout: " + e.getMessage());
                 cart_message.setTextFill(Color.RED);
@@ -348,6 +348,7 @@ public class CartController {
             bookTable.setItems(FXCollections.observableArrayList(allBooks));
 
             calculateAndDisplayTotalPrice();
+            updateCheckoutButtonState();
             cart_message.setText("Order Placed Successfully");
             cart_message.setTextFill(Color.GREEN);
 
@@ -358,7 +359,7 @@ public class CartController {
             cart_message.setTextFill(Color.RED);
         }
     }
-    private void showTemporaryMessage(Label messageLabel, String messageText, Color color, int durationInSeconds) {
+    private void showTemporaryMessage(Label messageLabel, String messageText, Color color, double durationInSeconds) {
         messageLabel.setText(messageText);
         messageLabel.setTextFill(color);
 
@@ -369,5 +370,20 @@ public class CartController {
         timeline.play();
     }
 
-
+    private boolean isAnyItemOutOfStock() {
+        for (Book cartItem : cartTable.getItems()) {
+            try {
+                Book actualBook = bookModel.getBookDao().getBook(cartItem.getBookName());
+                if (cartItem.getNumCopies() > actualBook.getNumCopies()) {
+                    return true;
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+        return false;
+    }
+    private void updateCheckoutButtonState() {
+        checkout.setDisable(isAnyItemOutOfStock() || cartTable.getItems().isEmpty());
+    }
 }
