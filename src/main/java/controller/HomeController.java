@@ -42,6 +42,7 @@ public class HomeController {
             top5BookTable.setItems(observableBooks);
             // Set the cell value factory for the book name column
             bookName.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getBookName()));
+            sold.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getSoldCopies()).asObject());
             top5BookTable.prefHeightProperty().bind(Bindings.size(top5BookTable.getItems()).multiply(top5BookTable.getFixedCellSize()).add(28));
 
         } catch (SQLException e) {
