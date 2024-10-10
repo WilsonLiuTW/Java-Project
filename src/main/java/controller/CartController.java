@@ -111,8 +111,6 @@ public class CartController {
         save.setOnAction(event -> adjustCartItemQuantity());
         remove.setOnAction(event -> removeItem());
         checkout.setOnAction(event -> handleCheckout());
-
-
     }
 
 
@@ -198,21 +196,16 @@ public class CartController {
 
             if (totalQuantity > selectedBook.getNumCopies()) {
                 showTemporaryMessage(message, "Unable to add. Requested quantity exceeds available stock.", Color.RED, 1.5);
-                message.setTextFill(Color.RED);
                 return;
             }
-
             if (existingCartItem != null) {
                 // Update existing cart item
                 cartDao.updateCartItemQuantity(currentUserName, selectedBook.getBookName(), totalQuantity);
                 showTemporaryMessage(message, "Updated existing item in cart successfully", Color.GREEN, 1.5);
-                message.setTextFill(Color.GREEN);
             } else {
                 // Add new cart item
                 cartDao.addToCart(currentUserName, selectedBook.getBookName(), quantityToAdd);
                 showTemporaryMessage(message, "Added to cart successfully", Color.GREEN, 1.5);
-
-
             }
 
             loadCartItems();
@@ -220,9 +213,9 @@ public class CartController {
             calculateAndDisplayTotalPrice();
             updateCheckoutButtonState();
         } catch (NumberFormatException e) {
-            message.setText("Please enter a valid number for quantity");
+            showTemporaryMessage(message,"Please enter a valid number for quantity",Color.RED,1.5);
         } catch (SQLException e) {
-            message.setText("Error updating cart: " + e.getMessage());
+            showTemporaryMessage(message,"Error updating cart: " + e.getMessage(),Color.RED,1.5);
         }
     }
     private void removeItem() {
@@ -247,17 +240,14 @@ public class CartController {
     private void adjustCartItemQuantity(){
         Book selectedBook = cartTable.getSelectionModel().getSelectedItem();
         if (selectedBook == null) {
-            cart_message.setText("Please select an item from the cart to adjust");
-            cart_message.setTextFill(Color.RED);
-
+            showTemporaryMessage(cart_message,"Please select an item from the cart to adjust",Color.RED,1.5);
             return;
         }
 
         try {
             int newQuantity = Integer.parseInt(adjust_quantity.getText());
             if (newQuantity <= 0) {
-                cart_message.setText("Please enter a valid quantity");
-                cart_message.setTextFill(Color.RED);
+                showTemporaryMessage(cart_message, "Please enter a valid quantity", Color.RED, 1.5);
                 return;
             }
 
@@ -265,13 +255,11 @@ public class CartController {
             Book actualBook = bookModel.getBookDao().getBook(selectedBook.getBookName());
             if (newQuantity > actualBook.getNumCopies()) {
                 showTemporaryMessage(cart_message, "Unable to adjust. Requested quantity exceeds available stock.", Color.RED, 1.5);
-                cart_message.setTextFill(Color.RED);
                 return;
             }
 
             // Update the cart
             cartDao.updateCartItemQuantity(currentUserName, selectedBook.getBookName(), newQuantity);
-
             // Refresh the cart view
             loadCartItems();
             calculateAndDisplayTotalPrice();
@@ -279,11 +267,9 @@ public class CartController {
             showTemporaryMessage(cart_message, "Cart updated successfully", Color.GREEN, 1.5);
             adjust_quantity.clear();
         } catch (NumberFormatException e) {
-            cart_message.setText("Please enter a valid number for quantity");
-            cart_message.setTextFill(Color.RED);
+            showTemporaryMessage(cart_message,"Please enter a valid number for quantity",Color.RED,1.5);
         } catch (SQLException e) {
-            cart_message.setText("Error updating cart: " + e.getMessage());
-            cart_message.setTextFill(Color.RED);
+            showTemporaryMessage(cart_message,"Error updating cart: " + e.getMessage(),Color.RED,1.5);
         }
 
     }
@@ -333,8 +319,7 @@ public class CartController {
             }
         } else {
             // User clicked Cancel or closed the dialog
-            cart_message.setText("Checkout cancelled.");
-            cart_message.setTextFill(Color.BLUE);
+            showTemporaryMessage(cart_message,"Checkout cancelled.",Color.BLUE,1.5);
         }
     }
     public void refreshTables() {
