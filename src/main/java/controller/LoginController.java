@@ -56,8 +56,8 @@ public class LoginController {
 			String pass = password.getText();
 
 			if (!username.isEmpty() && !pass.isEmpty()) {
-				// Check if the username and password are both "a" for admin login
-				if (username.equals("a") && pass.equals("a")) {
+				// Check if it is admin
+				if (username.equals("admin") && pass.equals("reading_admin")) {
 					try {
 						// Load the AdminView using FXML
 						FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/AdminView.fxml"));

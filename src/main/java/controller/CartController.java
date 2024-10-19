@@ -91,7 +91,6 @@ public class CartController {
         this.orderDao =orderDao;
     }
 
-
     public void initialize() {
         setupBookTable();
         setupCartTable();
@@ -112,7 +111,6 @@ public class CartController {
         remove.setOnAction(event -> removeItem());
         checkout.setOnAction(event -> handleCheckout());
     }
-
 
     private void setupBookTable() {
         bookNameColumn.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getBookName()));
@@ -218,6 +216,7 @@ public class CartController {
             showTemporaryMessage(message,"Error updating cart: " + e.getMessage(),Color.RED,1.5);
         }
     }
+
     private void removeItem() {
         Book selectedBook = cartTable.getSelectionModel().getSelectedItem();
         if (selectedBook == null) {
@@ -237,6 +236,7 @@ public class CartController {
             System.out.println("Error removing item from cart: " + e.getMessage());
         }
     }
+
     private void adjustCartItemQuantity(){
         Book selectedBook = cartTable.getSelectionModel().getSelectedItem();
         if (selectedBook == null) {
@@ -257,7 +257,6 @@ public class CartController {
                 showTemporaryMessage(cart_message, "Unable to adjust. Requested quantity exceeds available stock.", Color.RED, 1.5);
                 return;
             }
-
             // Update the cart
             cartDao.updateCartItemQuantity(currentUserName, selectedBook.getBookName(), newQuantity);
             // Refresh the cart view

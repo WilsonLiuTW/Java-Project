@@ -56,11 +56,7 @@ public class BookDaoImpl implements BookDao {
 
                 // Insert the books into the table
                 inventory(books);  // Call the inventory method to add these books
-            } else {
-                // If the table exists, do nothing
-                System.out.println("Table '" + TABLE_NAME + "' already exists. Skipping table creation and book insertion.");
             }
-
 
 
 

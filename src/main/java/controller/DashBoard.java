@@ -80,7 +80,7 @@ public class DashBoard {
 			mainPane.setCenter(view);
 
 			Pane topPane = (Pane) mainPane.getTop();  // Get the top pane after setting it
-			topPane.setStyle("-fx-background-color:  #F1BCAE;");
+			topPane.setStyle("-fx-background-color:  #C9DECF;");
 			viewName.setText("HOME");
 
 		} catch (IOException e) {
@@ -99,7 +99,7 @@ public class DashBoard {
 			mainPane.setCenter(view);
 
 			Pane topPane = (Pane) mainPane.getTop();  // Get the top pane after setting it
-			topPane.setStyle("-fx-background-color: #E9E1D4;");
+			topPane.setStyle("-fx-background-color: #C9DECF;");
 			viewName.setText("PROFILE");
 
 
@@ -117,7 +117,7 @@ public class DashBoard {
 			mainPane.setCenter(view);
 
 			Pane topPane = (Pane) mainPane.getTop();  // Get the top pane after setting it
-			topPane.setStyle("-fx-background-color:#F5DDAD;");
+			topPane.setStyle("-fx-background-color:#C9DECF;");
 			viewName.setText("CART");
 
 
